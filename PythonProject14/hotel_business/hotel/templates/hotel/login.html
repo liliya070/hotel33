@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Страница входа</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: #f9f5f0; /* тёплый бежевый фон */
+            color: #333;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 420px;
+        }
+
+        h2 {
+            font-size: 28px;
+            color: #5d4037; /* тёмно-коричневый */
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .error {
+            color: #d32f2f;
+            background-color: #ffebee;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 20px;
+            border: 1px solid #d7ccc8;
+            border-radius: 8px;
+            font-size: 18px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #e65100; /* оранжевый акцент */
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #e65100; /* насыщенный оранжевый */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #bf360c; /* тёмно-оранжевый */
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+    <h2>Вход в систему</h2>
+    {% if messages %}
+        <div class="error">
+            {% for message in messages %}
+                {{ message }}
+            {% endfor %}
+        </div>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="Имя пользоваетя" placeholder="Имя пользователя" required>
+        <input type="password" name="Пароль" placeholder="Пароль" required>
+        <button type="submit">Войти</button>
+    </form>
+    </div>>
+</body>
+</html>

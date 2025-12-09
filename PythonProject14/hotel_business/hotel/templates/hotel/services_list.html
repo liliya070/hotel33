@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Отель сервис</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 30px;
+            background-color: #f9f5f0; /* тёплый бежевый фон */
+            color: #333;
+        }
+
+        h2 {
+            font-size: 32px;
+            color: #5d4037; /* тёмно-коричневый */
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .nav {
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .nav a {
+            margin: 0 12px;
+            text-decoration: none;
+            color: #e65100; /* насыщенный оранжевый */
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav a:hover {
+            color: #bf360c; /* тёмно-оранжевый при наведении */
+        }
+
+        .guest-note {
+            color: #795548; /* кофейный оттенок */
+        }
+        .manager-panel {
+            background-color: #fff8e1;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 25px;
+            border: 1px solid #ffecb3;
+        }
+
+        .manager-panel h3 {
+            margin-top: 0;
+            color: #e65100;
+        }
+
+        .manager-panel a {
+            display: inline-block;
+            margin: 8px;
+            padding: 10px 20px;
+            background-color: #5d4037;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .manager-panel a:hover {
+            background-color: #3e2723;
+            color: white;
+        }
+
+        .service-card {
+            border: 1px solid #d7ccc8;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px;
+            width: 280px;
+            display: inline-block;
+            vertical-align: top;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+        }
+
+        .service-card h3 {
+            font-size: 24px;
+            color: #5d4037;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        .service-card p {
+            font-size: 18px;
+            line-height: 1.5;
+            color: #616161;
+        }
+
+        .no-services {
+            font-size: 20px;
+            color: #795548;
+            text-align: center;
+            margin-top: 40px;
+        }
+        .search-box {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .search-box input,
+        .search-box button {
+            padding: 8px 12px;
+            font-size: 16px;
+            border-radius: 20px;
+            border: 1px solid #d7ccc8;
+        }
+
+        .search-box button {
+            background: #e65100;
+            color: white;
+            border: none;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        .search-box button:hover {
+            background: #bf360c;
+        }
+
+        .search-box a {
+            margin-left: 12px;
+            color: #5d4037;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        {% if user.is_authenticated %}
+            <span>Здравствуйте, <strong>{{ user.username }}</strong> ({{ user.profile.role }})!</span>
+            <a href="{% url 'logout' %}">Выйти</a>
+        {% else %}
+            <span class="guest-note">Вы просматриваете как гость. <a href="{% url 'login' %}">Войдите</a></span>
+        {% endif %}
+    </div>
+{% if user.is_authenticated and user.profile.role in 'manager,admin' %}
+        <div class="manager-panel">
+            <h3>Панель менеджера</h3>
+            <a href="{% url 'client_list' %}">Клиенты</a>
+            <a href="{% url 'room_list' %}">Номера</a>
+            <a href="{% url 'assign_service' %}">Назначить услугу</a>
+        </div>
+    {% endif %}
+
+
+    {% if show_search %}
+        <div class="search-box">
+            <form method="get" style="display: inline-block;">
+                <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Поиск услуг...">
+                <button type="submit">Найти</button>
+                {% if query %}
+                    <a href="{% url 'services_list' %}">Сбросить</a>
+                {% endif %}
+            </form>
+        </div>
+    {% endif %}
+    <h2>Наши услуги</h2>
+
+    {% if services %}
+        {% for service in services %}
+            <div class="service-card">
+                <h3>{{ service.name }}</h3>
+                <p>{{ service.description|default:"Описание отсутствует" }}</p>
+            </div>
+        {% endfor %}
+    {% if show_search %}
+    <div style="text-align: center; margin: 20px 0;">
+        <form method="get" style="display: inline-block;">
+            <input type="text" name="q" value="{{ query|default:'' }}"
+                   placeholder="Поиск услуг..."
+                   style="padding: 8px 12px; font-size: 16px; width: 300px; border-radius: 20px; border: 1px solid #d7ccc8;">
+            <button type="submit" style="padding: 8px 16px; background: #e65100; color: white; border: none; border-radius: 20px; margin-left: 8px;">Найти</button>
+            {% if query %}
+                <a href="{% url 'services_list' %}" style="margin-left: 12px; color: #5d4037;">Сбросить</a>
+            {% endif %}
+        </form>
+    </div>
+{% endif %}
+    {% else %}
+        <p class="no-services">Услуги пока недоступны.</p>
+    {% endif %}
+</body>
+</html>

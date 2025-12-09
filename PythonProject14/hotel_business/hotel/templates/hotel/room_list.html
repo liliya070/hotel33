@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Номера</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f9f5f0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h2 { color: #5d4037; text-align: center; margin: 20px 0; }
+        .nav { text-align: center; margin-bottom: 20px; }
+        .nav a { color: #e65100; text-decoration: none; margin: 0 10px; font-weight: bold; }
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        select, button { padding: 8px 15px; margin: 0 8px; font-size: 16px; border-radius: 6px; border: 1px solid #d7ccc8; }
+        button { background: #e65100; color: white; cursor: pointer; }
+        button:hover { background: #bf360c; }
+        .room-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 12px;
+            width: 220px;
+            display: inline-block;
+            vertical-align: top;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+        .room-card h3 { color: #5d4037; margin-top: 0; }
+        .no-data { text-align: center; color: #795548; margin-top: 30px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="{% url 'services_list' %}">← Назад</a>
+        </div>
+
+        <h2>Номерной фонд</h2>
+
+        <div class="filters">
+            <form method="get">
+                <label>Спальных мест:
+                    <select name="bed_count">
+                        <option value="">Любое</option>
+                        {% for i in "123456"|make_list %}
+                            <option value="{{ forloop.counter }}"
+                            {% if selected_bed_count == forloop.counter|string %}selected{% endif %}>
+                                {{ forloop.counter }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label>Категория:
+                    <select name="category">
+                        <option value="">Все</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.category_id }}"
+                            {% if selected_category == cat.category_id|string %}selected{% endif %}>
+                                {{ cat.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <button type="submit">Применить</button>
+                <a href="{% url 'room_list' %}" style="background: #795548; padding: 8px 15px; border-radius: 6px; color: white; text-decoration: none;">Сбросить</a>
+            </form>
+        </div>
+
+        {% if rooms %}
+            {% for room in rooms %}
+                <div class="room-card">
+                    <h3>Номер {{ room.room_id }}</h3>
+                    <p><strong>Этаж:</strong> {{ room.floor }}</p>
+                    <p><strong>Комнат:</strong> {{ room.room_count }}</p>
+                    <p><strong>Кроватей:</strong> {{ room.bed_count }}</p>
+                    <p><strong>Категория:</strong> {{ room.category.name }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-data">Номера не найдены.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

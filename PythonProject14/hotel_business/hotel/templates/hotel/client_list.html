@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Клиенты</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f9f5f0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h2 { color: #5d4037; text-align: center; margin-bottom: 20px; }
+        .nav { text-align: center; margin-bottom: 20px; }
+        .nav a { color: #e65100; text-decoration: none; margin: 0 10px; font-weight: bold; }
+        .client-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 12px;
+            width: 280px;
+            display: inline-block;
+            vertical-align: top;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+        .client-card h3 { color: #5d4037; margin-top: 0; }
+        .no-data { text-align: center; color: #795548; margin-top: 30px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="{% url 'services_list' %}">← Назад</a>
+        </div>
+        <h2>Список клиентов</h2>
+        {% if guests %}
+            {% for guest in guests %}
+                <div class="client-card">
+                    <h3>{{ guest.full_name }}</h3>
+                    <p><strong>Телефон:</strong> {{ guest.phone_number }}</p>
+                    <p><strong>Дата рождения:</strong> {{ guest.birth_date }}</p>
+                    <p><strong>Паспорт:</strong> {{ guest.document.series|default:"—" }} {{ guest.document.number }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-data">Клиенты не зарегистрированы.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
